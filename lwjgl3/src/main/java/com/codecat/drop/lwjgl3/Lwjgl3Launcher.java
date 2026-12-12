@@ -12,10 +12,6 @@ public class Lwjgl3Launcher {
         if (StartupHelper.startNewJvmIfRequired()) return; // This handles macOS support and helps on Windows.
 
         if (UIUtils.isLinux){
-            // Prefer X11 when on Linux and there is a display.
-            // Doing this may be required to Snap-package this application or to publish via Steam.
-            // It may require XWayland, a compatibility layer, on machines using Wayland.
-            // LWJGL 3.3.3 and earlier always use X11 compatibility, and don't need this hint.
             String display = System.getenv("DISPLAY");
             if (display != null && !display.isEmpty()) GLFW.glfwInitHint(GLFW.GLFW_PLATFORM, GLFW.GLFW_PLATFORM_X11);
         }
@@ -33,7 +29,7 @@ public class Lwjgl3Launcher {
         configuration.setTitle("Drop");
         configuration.useVsync(true);
         configuration.setForegroundFPS(Lwjgl3ApplicationConfiguration.getDisplayMode().refreshRate + 1);
-        configuration.setWindowedMode(800, 500); // this line changes the size of the window
+        configuration.setWindowedMode(800, 500); // цей рядок змінює розмір вікна
         configuration.setWindowIcon("libgdx128.png", "libgdx64.png", "libgdx32.png", "libgdx16.png");
 
         return configuration;
