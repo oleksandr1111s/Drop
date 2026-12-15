@@ -12,6 +12,7 @@ import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 
@@ -29,6 +30,8 @@ public class Main implements ApplicationListener {
     Sound dropSound;
     Music music;
     Sprite bucketSprite;
+    Array<Sprite> dropSprites; //оголошуємо масив спрайтів
+    float dropTimer; //оголошуємо змінну яка буде відповідати за затримку крапельок
 
     @Override
     public void create() {
@@ -46,8 +49,9 @@ public class Main implements ApplicationListener {
         spriteBatch = new SpriteBatch();
         viewport = new FitViewport(8, 5);
         bucketSprite = new Sprite(bucketTexture); // Ініціалізувати спрайт на основі текстури
-        bucketSprite.setSize(1, 1); // Визначте розмір спрайта
+        dropSprites = new Array<>(); // створили масив для крапель
         touchPos = new Vector2();
+        bucketSprite.setSize(1, 1); // задаємо розмір відра
     }
 
     @Override
@@ -74,20 +78,42 @@ public class Main implements ApplicationListener {
 
         spriteBatch.draw(backgroundTexture, 0, 0, worldWidth, worldHeight); // намалювати фон
         bucketSprite.draw(spriteBatch);// намалювати відро
+        for (Sprite dropSprites : dropSprites){
+            dropSprites.draw(spriteBatch);
+        }
         spriteBatch.end();
     }
-
+    private void createDropLet(){
+        float dropWidth = 1; // створюємо змінні для визначення розміру краплі
+        float dropHeight = 1;
+        float worldWidth = viewport.getWorldWidth();
+        float worldHeight = viewport.getWorldHeight();
+        Sprite dropSprite = new Sprite(dropTexture);
+        dropSprite.setSize(dropWidth, dropHeight);
+        dropSprite.setX(MathUtils.random(0, worldWidth - dropWidth));
+        dropSprite.setY(worldHeight);
+        dropSprites.add(dropSprite);
+    }
     private void logic() {
         // Збережемо worldWidth і worldHeight у локальних змінних для стислості
         float worldWidth = viewport.getWorldWidth();
         float worldHeight = viewport.getWorldHeight();
 
-        // Збережемо розмір бакета для стислості
+        // Збережемо розмір відра для стислості
         float bucketWidth = bucketSprite.getWidth();
         float bucketHeight = bucketSprite.getHeight();
 
         // Обмежити x значеннями в діапазоні від 0 до worldWidth
         bucketSprite.setX(MathUtils.clamp(bucketSprite.getX(), 0, worldWidth - bucketWidth));
+        float delta = Gdx.graphics.getDeltaTime();
+        for (Sprite dropSprite : dropSprites){
+            dropSprite.translateY(-2f * delta);
+        }
+        dropTimer += delta;     // час який пройшов за один кадр
+        if (dropTimer > 1f) { // обнуляємо таймер і створюємо ще одну краплю
+            dropTimer = 0;
+            createDropLet();
+        }
     }
 
     private void input() {
